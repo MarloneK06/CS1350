@@ -1,0 +1,179 @@
+def practice_3_complete_pattern():
+
+    print("\n" + "=" * 50)
+    print("EXERCISE 3: Complete Exception Pattern")
+    print("=" * 50)
+
+    def process_file(filename):
+        file = None
+        try:
+            file = open(filename)
+        except FileNotFoundError:
+            print(f"File '{filename}' not found")
+            return None
+        except PermissionError:
+            print(f"No permission to read '{filename}'")
+            return None
+        else:
+            return file.read().upper()
+        finally:
+            if file:
+                file.close()
+
+    test_files = ["exists.txt", "missing.txt", "/root/file"]
+    for filename in test_files:
+        result = process_file(filename)
+        print(f"Processing '{filename}': {result}")
+
+    class ResourceManager:
+        def __init__(self, name):
+            self.name = name
+            self.resource = None
+
+        def acquire(self):
+            if self.resource:
+                raise RuntimeError(f"{self.name} is already in use")
+            self.resource = self.name
+            print(f"{self.name} acquired")
+
+        def release(self):
+            if self.resource:
+                self.resource = None
+                print(f"{self.name} released")
+
+        def use(self):
+            if not self.resource:
+                raise RuntimeError(f"{self.name} has not been acquired")
+            print(f"Using {self.name}")
+
+    rm = ResourceManager("Database")
+    try:
+        rm.acquire()
+    except RuntimeError as e:
+        print(f"Error: {e}")
+    else:
+        rm.use()
+    finally:
+        rm.release()
+
+
+practice_3_complete_pattern()
+
+# Marlone Kirksy - CS 1350 Custom Exceptions Practice
+
+def practice_2_custom_exceptions():
+    print("\n" + "=" * 50)
+    print("EXERCISE 5: Custom Exceptions")
+    print("=" * 50)
+
+    class GameError(Exception):
+        pass
+
+    class InvalidMoveError(GameError):
+        def __init__(self, position, reason):
+            super().__init__(f"{reason} at {position}")
+            self.position = position
+            self.reason = reason
+
+    class GameOverError(GameError):
+        def __init__(self, winner):
+            super().__init__(f"The game has ended. Winner: {winner}")
+            self.winner = winner
+
+    class TicTacToe:
+        def __init__(self):
+            self.board = [[' ' for _ in range(3)] for _ in range(3)]
+            self.current_player = 'X'
+            self.game_over = False
+            self.winner = None
+
+        def make_move(self, row, col):
+            if self.game_over:
+                raise GameOverError(self.winner)
+            if row not in range(3) or col not in range(3):
+                raise InvalidMoveError((row, col), "out of bounds")
+            if self.board[row][col] != ' ':
+                raise InvalidMoveError((row, col), "position is taken")
+            self.board[row][col] = self.current_player
+            self.current_player = 'O' if self.current_player == 'X' else 'X'
+
+    game = TicTacToe()
+
+    test_moves = [
+        (0, 0),  # Valid
+        (0, 0),  # Already taken
+        (5, 5),  # Out of bounds
+    ]
+
+    for row, col in test_moves:
+        try:
+            game.make_move(row, col)
+            print(f"✅ Move ({row}, {col}) successful")
+        except InvalidMoveError as e:
+            print(f"❌ Invalid move: {e}")
+        except GameOverError as e:
+            print(f"🏁 Game over: {e}")
+
+
+practice_2_custom_exceptions()
+
+def practice_3_complete_system():
+    print("\n" + "=" * 50)
+    print("EXERCISE 6: Complete Error Handler")
+    print("=" * 50)
+
+    class FileProcessor:
+        def __init__(self):
+            self.processed_files = []
+            self.failed_files = []
+
+        def process_file(self, filename):
+            file = None
+            try:
+                file = open(filename)
+                content = file.read()
+            except FileNotFoundError:
+                print(f"File not found: {filename}")
+                self.failed_files.append(filename)
+            except PermissionError:
+                print(f"Permission denied: {filename}")
+                self.failed_files.append(filename)
+            except Exception as e:
+                print(f"Error reading {filename}: {e}")
+                self.failed_files.append(filename)
+            else:
+                self.processed_files.append(filename)
+                return content
+            finally:
+                if file:
+                    file.close()
+
+        def process_directory(self, directory):
+            try:
+                names = os.listdir(directory)
+            except OSError as e:
+                print(f"Cannot open directory: {e}")
+                return
+            for name in names:
+                path = os.path.join(directory, name)
+                if os.path.isfile(path):
+                    self.process_file(path)
+
+        def get_report(self):
+            return {"processed": self.processed_files, "failed": self.failed_files}
+
+    processor = FileProcessor()
+    test_files = [
+        "valid.txt",
+        "missing.txt",
+        "/root/restricted.txt"
+    ]
+
+    for filename in test_files:
+        processor.process_file(filename)
+
+    report = processor.get_report()
+    print(f"Report: {report}")
+
+
+practice_3_complete_system()
